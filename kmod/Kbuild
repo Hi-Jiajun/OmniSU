@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Clean-room 0-GOT Linux 6.18 companion module (.this_module == 0x680, GOT == 0)
+ccflags-y += -g0 -ffile-prefix-map=$(src)=. -fno-ident -I$(src)/../include
+
+omnisu-y := omnisu_policy_store.o omnisu_sepolicy.o omnisu_main.o
+obj-m += omnisu.o

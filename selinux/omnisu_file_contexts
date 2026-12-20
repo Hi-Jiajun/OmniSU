@@ -1,0 +1,7 @@
+## SPDX-License-Identifier: Apache-2.0
+## OmniSU least-privilege SELinux file_contexts fragment.
+## Note: /system/bin/omnisu CLI intentionally stays u:object_r:system_bin_file:s0
+## so sh/hdcd can execute it directly.
+/system/bin/omnisud  u:object_r:omnisu_exec:s0
+/data/omnisu(/.*)?  u:object_r:omnisu_data_file:s0
+/dev/unix/socket/omnisu_sock  u:object_r:omnisu_socket:s0
