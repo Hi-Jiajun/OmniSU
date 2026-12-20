@@ -40,7 +40,7 @@ Run these checks before opening a pull request:
 
 ```bash
 python3 -B scripts/check_hygiene.py --root . --check-dco
-make test
+make CC=clang test
 ```
 
 If you modify `manager-app/`, also run:
