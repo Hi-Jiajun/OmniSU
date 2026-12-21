@@ -24,4 +24,6 @@ jobs:
       - name: Run Host Suite (FORTIFY_SOURCE=3), SELinux CIL & Manager UI Tests
         run: make CC=clang test
       - name: Run Python Unit Tests
-        run: python3 -B tests/test_build_kmod_618.py
+        run: |
+          python3 -B tests/test_build_kmod_618.py
+          python3 -B tests/test_check_hygiene.py
