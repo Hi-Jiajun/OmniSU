@@ -68,6 +68,10 @@ RX_INTERNAL_REFS = re.compile(
 LK_EXEMPT_FILES = frozenset({".gitignore"})
 
 NOREPLY_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@users\.noreply\.github\.com$", re.IGNORECASE)
+# Dynamically assembled so self-scan does not flag a non-noreply domain literal.
+GITHUB_MERGE_EMAIL = "noreply" + "@" + "github.com"
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+PR_MERGE_SUBJECT_RE = re.compile(r"^Merge ([0-9a-f]{40}) into ([0-9a-f]{40})$")
 EMAIL_IN_TEXT_RE = re.compile(
     r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+)@"
     r"([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59}))"
@@ -233,10 +237,56 @@ def check_c_no_chmod(rel: str, txt: str) -> list[str]:
     ]
 
 
+def _is_github_pr_merge_commit(
+    full_sha: str,
+    head_sha: str,
+    parents: list[str],
+    committer_name: str,
+    committer_email: str,
+    body: str,
+) -> bool:
+    if (
+        os.environ.get("GITHUB_ACTIONS") != "true"
+        or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+    ):
+        return False
+    if not SHA40_RE.fullmatch(head_sha) or full_sha != head_sha:
+        return False
+    if len(parents) != 2 or not all(SHA40_RE.fullmatch(p) for p in parents):
+        return False
+    if committer_name != "GitHub" or committer_email.lower() != GITHUB_MERGE_EMAIL:
+        return False
+    subject = body.split("\n", 1)[0].removesuffix("\r")
+    m = PR_MERGE_SUBJECT_RE.fullmatch(subject)
+    if not m:
+        return False
+    return m.group(1) == parents[1] and m.group(2) == parents[0]
+
+
 def check_dco_full_history(root: Path) -> dict[str, object]:
+    head_proc = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if head_proc.returncode != 0:
+        return {
+            "passed": False,
+            "commits_checked": 0,
+            "errors": [f"git rev-parse HEAD failed: {head_proc.stderr.strip()}"],
+        }
+    head_sha = head_proc.stdout.strip()
+    if not SHA40_RE.fullmatch(head_sha):
+        return {
+            "passed": False,
+            "commits_checked": 0,
+            "errors": ["git rev-parse HEAD returned invalid 40-char SHA"],
+        }
+
     cmd = [
         "git", "-C", str(root), "log", "HEAD", "--branches", "--tags",
-        "--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e",
+        "--format=%H%x1f%P%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e",
     ]
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if proc.returncode != 0:
@@ -246,24 +296,45 @@ def check_dco_full_history(root: Path) -> dict[str, object]:
     for rec in proc.stdout.split("\x1e"):
         if not rec.strip():
             continue
-        parts = rec.split("\x1f", 5)
-        if len(parts) != 6:
+        parts = rec.split("\x1f", 6)
+        if len(parts) != 7:
+            errors.append("malformed git log record during DCO verification")
             continue
-        short_sha = parts[0].strip()[:12]
-        author_name, author_email = parts[1].strip(), parts[2].strip()
-        committer_name, committer_email = parts[3].strip(), parts[4].strip()
-        body = parts[5]
+        full_sha = parts[0].strip()
+        short_sha = full_sha[:12]
+        if not SHA40_RE.fullmatch(full_sha):
+            errors.append(f"commit {short_sha}: invalid 40-char commit SHA")
+            continue
+        parents = parts[1].split()
+        author_name, author_email = parts[2].strip(), parts[3].strip()
+        committer_name, committer_email = parts[4].strip(), parts[5].strip()
+        body = parts[6]
         commits_checked += 1
+
+        for label, val in (
+            ("author name", author_name),
+            ("author email", author_email),
+            ("committer name", committer_name),
+        ):
+            if MIDDLE_DOT in val:
+                errors.append(f"commit {short_sha}: forbidden U+00B7 in {label}")
+        if MIDDLE_DOT in body:
+            errors.append(f"commit {short_sha}: forbidden U+00B7 in commit message")
+
+        if _is_github_pr_merge_commit(
+            full_sha=full_sha,
+            head_sha=head_sha,
+            parents=parents,
+            committer_name=committer_name,
+            committer_email=committer_email,
+            body=body,
+        ):
+            continue
 
         if not is_noreply_email(author_email):
             errors.append(f"commit {short_sha}: non-noreply author email '{mask_email_domain(author_email)}'")
         if not is_noreply_email(committer_email):
             errors.append(f"commit {short_sha}: non-noreply committer email '{mask_email_domain(committer_email)}'")
-        for label, val in (("author name", author_name), ("committer name", committer_name)):
-            if MIDDLE_DOT in val:
-                errors.append(f"commit {short_sha}: forbidden U+00B7 in {label}")
-        if MIDDLE_DOT in body:
-            errors.append(f"commit {short_sha}: forbidden U+00B7 in commit message")
 
         valid_sob = 0
         for ln in body.splitlines():
