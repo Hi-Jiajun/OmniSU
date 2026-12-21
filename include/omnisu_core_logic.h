@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0 */
+/* SPDX-License-Identifier: GPL-2.0-only OR Apache-2.0 */
 /*
  * omnisu_core_logic.h - Portable, deterministic validation and state-machine
  * primitives shared between omnisu.ko and host 3-mode sanitizer tests.

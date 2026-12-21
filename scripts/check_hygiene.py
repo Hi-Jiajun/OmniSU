@@ -104,22 +104,18 @@ def is_noreply_email(addr: str) -> bool:
 
 
 def allowed_spdx_for(rel: str) -> set[str]:
-    if rel == "Kbuild":
-        return {"GPL-2.0", "GPL-2.0-only"}
-    if rel.startswith("kmod/") and not rel.startswith("kmod/patches/"):
+    if rel == "Kbuild" or rel.startswith("kmod/"):
         return {"GPL-2.0-only"}
     if rel == "include/omnisu_uapi.h":
         return {"GPL-2.0 WITH Linux-syscall-note"}
-    if rel == "include/omnisu_core_logic.h":
-        return {"GPL-2.0", "GPL-2.0-only", "GPL-2.0-only OR Apache-2.0"}
-    if rel in ("include/omnisu_hap_crypto.h", "include/omnisu_hap_cms.h"):
+    if rel in ("include/omnisu_core_logic.h", "include/omnisu_hap_crypto.h", "include/omnisu_hap_cms.h"):
         return {"GPL-2.0-only OR Apache-2.0"}
     return {"Apache-2.0"}
 
 
 def needs_spdx(rel: str, name: str, suffix: str) -> bool:
     if rel.startswith("kmod/patches/") and suffix == ".patch":
-        return False
+        return True
     return name in SPDX_REQUIRED_NAMES or suffix in SPDX_REQUIRED_EXTS
 
 

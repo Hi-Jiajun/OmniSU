@@ -102,13 +102,19 @@ python3 -B scripts/build_stage_libs_erofs.py --help
 - [Magisk](https://github.com/topjohnwu/Magisk)：Systemless 挂载、`resetprop` 与 Zygisk 孵化注入范式
 - [LSPosed](https://github.com/LSPosed/LSPosed)：按作用域隔离的运行时 Hook 架构与现代拦截器 API 设计
 
+## 合规与免责声明
+
+- **非官方隶属**：OmniSU 是独立社区开源项目，与华为、OpenAtom 基金会、OpenHarmony、小米、KernelSU、Magisk 及 LSPosed 不存在官方隶属、赞助或背书关系；文中涉及的商标与产品名称均归各自权利人所有，仅用于兼容说明。
+- **使用边界**：本项目仅限在用户合法持有且已自行解锁的设备上用于安全研究、开发调试与系统定制，严禁用于绕过云激活锁、规避 DRM 内容保护或伪造硬件完整性证明。
+- **免责条款**：本项目按“现状”提供，不作任何明示或默示担保，使用者须自行承担合规与设备风险。双边界许可归属与净室设计参考来源详见 [`NOTICE`](NOTICE)。
+
 ## 许可证
 
 本仓库严格隔离内核态与用户态许可证边界（详情见 [`LICENSE`](LICENSE)）：
 
 | 范围 | 许可证 |
 | :--- | :--- |
-| `Kbuild`、`kmod/`（不含 `kmod/patches/`） | [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) |
+| `Kbuild`、`kmod/`（含 `kmod/patches/`） | [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) |
 | `include/omnisu_uapi.h` | `GPL-2.0 WITH Linux-syscall-note` |
 | `include/omnisu_core_logic.h`、`include/omnisu_hap_crypto.h`、`include/omnisu_hap_cms.h` | `GPL-2.0-only OR Apache-2.0` |
 | `userspace/`、`spawnisk/`、`arkposed/`、`manager-app/`、`configs/`、`selinux/`、`scripts/`、`tests/` 与文档 | [`Apache-2.0`](LICENSES/Apache-2.0.txt) |

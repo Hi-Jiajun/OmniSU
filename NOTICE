@@ -1,0 +1,56 @@
+OmniSU
+Copyright (c) Hi-Jiajun and OmniSU contributors
+
+This repository maintains a strict kernel/userspace dual-boundary licensing
+model (see LICENSE for the full summary and LICENSES/ for verbatim license
+texts):
+
+1. Kernel-Space Components (`Kbuild`, `kmod/`, including
+   `kmod/patches/0001-security-omnisu-prctl-thin-hook.patch`):
+   Licensed under GNU General Public License, Version 2.0 only
+   (`SPDX-License-Identifier: GPL-2.0-only`).
+   Full text: `LICENSES/GPL-2.0-only.txt`.
+
+2. Shared Syscall UAPI Header (`include/omnisu_uapi.h`):
+   Licensed under `SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note`
+   to keep the kernel-to-userspace syscall boundary clean.
+
+3. Shared Portable Headers (`include/omnisu_core_logic.h`,
+   `include/omnisu_hap_crypto.h`, `include/omnisu_hap_cms.h`):
+   Dual-licensed under `SPDX-License-Identifier: GPL-2.0-only OR Apache-2.0`.
+
+4. Userspace Components (`userspace/`, `spawnisk/`, `arkposed/`,
+   `manager-app/`, `configs/`, `selinux/`, `scripts/`, `tests/`, and
+   documentation):
+   Licensed under Apache License, Version 2.0
+   (`SPDX-License-Identifier: Apache-2.0`).
+   Full text: `LICENSES/Apache-2.0.txt`.
+
+Clean-Room Architectural References & Acknowledgments
+-----------------------------------------------------
+
+OmniSU is implemented independently from scratch as a clean-room community
+open-source project. Zero proprietary or unauthorized third-party source code
+or binaries are copied or redistributed in this repository. Design concepts and
+public interface conventions draw inspiration from the following projects:
+
+- Linux Kernel (https://www.kernel.org/) — GPL-2.0-only syscall/UAPI boundary
+  conventions, RCU/SRCU synchronization patterns, and LSM `prctl` integration
+  interfaces.
+- OpenHarmony (https://www.openharmony.cn/) — Apache-2.0 platform architecture,
+  Stage application model, N-API, and public AppSpawn/NWebSpawn hook concepts.
+- KernelSU (https://github.com/tiann/KernelSU) — kernel-level root governance
+  and minimal-surface privilege design inspiration.
+- Magisk (https://github.com/topjohnwu/Magisk) — Systemless mount overlay,
+  `resetprop`, and Zygisk-style spawn injection design inspiration.
+- LSPosed (https://github.com/LSPosed/LSPosed) — scoped runtime hooking and
+  modern interceptor API ergonomics inspiration.
+
+Non-Affiliation & Trademarks
+----------------------------
+
+OmniSU is an independent community project and is not affiliated with,
+sponsored by, or endorsed by Huawei, OpenAtom Foundation, OpenHarmony, Xiaomi,
+KernelSU, Magisk, or LSPosed. All product names, trademarks, and registered
+trademarks are the property of their respective owners and are used solely for
+compatibility and identification purposes.
