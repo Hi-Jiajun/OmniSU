@@ -102,13 +102,19 @@ Design and architecture are inspired by the open-source work of:
 - [Magisk](https://github.com/topjohnwu/Magisk) for Systemless mounting, `resetprop`, and Zygisk-style spawn injection
 - [LSPosed](https://github.com/LSPosed/LSPosed) for scoped runtime hooking and modern interceptor API ergonomics
 
+## Legal & Disclaimer
+
+- **Non-Affiliation**: OmniSU is an independent community open-source project. It is not affiliated with, sponsored by, or endorsed by Huawei, OpenAtom Foundation, OpenHarmony, Xiaomi, KernelSU, Magisk, or LSPosed. All trademarks belong to their respective owners and are referenced solely for identification and compatibility.
+- **Permitted Use & Boundaries**: OmniSU is intended solely for security research, development, and system customization on devices lawfully owned and unlocked by the user. Use of this project to bypass cloud activation locks, circumvent DRM content protection, or forge hardware attestation or integrity proofs is strictly prohibited.
+- **No Warranty**: Provided "as is" without warranty of any kind; users assume full responsibility for compliance with applicable laws and device warranties. See [`NOTICE`](NOTICE) for dual-boundary attribution and clean-room reference notices.
+
 ## License
 
 OmniSU maintains a strict kernel/userspace license boundary (see [`LICENSE`](LICENSE)):
 
 | Scope | License |
 | :--- | :--- |
-| `Kbuild`, `kmod/` (excluding `kmod/patches/`) | [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) |
+| `Kbuild`, `kmod/` (including `kmod/patches/`) | [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) |
 | `include/omnisu_uapi.h` | `GPL-2.0 WITH Linux-syscall-note` |
 | `include/omnisu_core_logic.h`, `include/omnisu_hap_crypto.h`, `include/omnisu_hap_cms.h` | `GPL-2.0-only OR Apache-2.0` |
 | `userspace/`, `spawnisk/`, `arkposed/`, `manager-app/`, `configs/`, `selinux/`, `scripts/`, `tests/`, docs | [`Apache-2.0`](LICENSES/Apache-2.0.txt) |

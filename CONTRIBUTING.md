@@ -6,7 +6,7 @@ Thank you for contributing to `Hi-Jiajun/OmniSU`.
 
 Keep kernel and userspace licensing strictly separated:
 
-- `Kbuild` and `kmod/` (excluding `kmod/patches/`): `GPL-2.0-only`
+- `Kbuild` and `kmod/` (including `kmod/patches/`): `GPL-2.0-only`
 - `include/omnisu_uapi.h`: `GPL-2.0 WITH Linux-syscall-note`
 - `include/omnisu_core_logic.h`, `include/omnisu_hap_crypto.h`, `include/omnisu_hap_cms.h`: `GPL-2.0-only OR Apache-2.0`
 - `userspace/`, `spawnisk/`, `arkposed/`, `manager-app/`, `selinux/`, `scripts/`, `tests/`, and documentation: `Apache-2.0`
